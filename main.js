@@ -16,6 +16,7 @@ $(document).ready(function(){
     $('#btn-buscar-cep').click(function(){
         const cep = $('#cep').val();
         const endpoint = `https://viacep.com.br/ws/${cep}/json`;
+        const botao = $(this);
         $(this).find('i').addClass('d-none');
         $(this).find('span').removeClass('d-none');
 
@@ -43,11 +44,18 @@ $(document).ready(function(){
             const cidade = json.localidade;
             const estado = json.uf;
             const endereco = `${logradouro} - ${cidade} - ${estado}`;
-            $('#endereco').val(endereco)
+            $('#endereco').val(endereco);
+        
+            
         })
+        .catch(function(erro){
+            alert("Ocorreu um erro ao buscar o endereço, tente novamente mais tarde.")
+        })
+        .finally(function() {
             setTimeout(function(){
-            $('#btn-buscar-cep').find('i').removeClass('d-none');
-            $('#btn-buscar-cep').find('span').addClass('d-none');
-        },4000)
+                $(botao).find('i').removeClass('d-none');
+                $(botao).find('span').addClass('d-none');
+            },1000);
+        })
     })
 })
