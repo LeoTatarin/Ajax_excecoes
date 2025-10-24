@@ -1,69 +1,46 @@
-// document.addEventListener('DOMContentLoaded',function(){
-//    document.getElementById ('btn-buscar-cep').addEventListener('click',function(){
-//        //AJAX - Asynchronous JavaScript and XML
-//        const xhttp = new XMLHttpRequest();
-//        const cep = document.getElementById('cep').value;
-//        const endpoint = `http://viacep.com.br/ws/${cep}/json`;
-//        
-//        xhttp.open('GET',endpoint);
-//        xhttp.send();
-//    })
-//})
+$(document).ready(function() {
 
-$(document).ready(function(){
-    $('#cep').mask('00000-000');
+    try {
+        const endpoint = 'https://api.github.com/users/LeoTatarin';
+        fetch(endpoint)
 
-    $('#btn-buscar-cep').click(function(){
-        const cep = $('#cep').val();
-        const endpoint = `https://viacep.com.br/ws/${cep}/json`;
-        const botao = $(this);
-        $(this).find('i').addClass('d-none');
-        $(this).find('span').removeClass('d-none');
+            .then(function(resposta) {
 
+                if (!resposta.ok) {
+                    throw new Error('Erro ao buscar os dados do GitHub: ' + resposta.status);
+                }
+                return resposta.json();
+            })
 
-        // $.ajax(endpoint).done(function(resposta){
-        //     const logradouro = resposta.logradouro;
-        //     const bairro = resposta.bairro;
-        //     const cidade = resposta.localidade;
-        //     const estado = resposta.uf;
-        //     const endereco = `${logradouro} - ${cidade} - ${estado}`;
-        //     $('#endereco').val(endereco)
+            .then(function(json) {
+                const nome = json.name;             // Nome completo
+                const usuario = json.login;         // Nome de usuário do GitHub
+                const avatar = json.avatar_url;     // URL da foto de perfil
+                const repositorios = json.public_repos; // Quantidade de repositórios públicos
+                const seguidores = json.followers;  // Quantidade de seguidores
+                const seguindo = json.following;    // Quantidade de pessoas que o usuário segue
+                const linkPerfil = json.html_url;   // Link para o perfil no GitHub
 
-        //     setTimeout(function(){
-        //         $('#btn-buscar-cep').find('i').removeClass('d-none');
-        //         $('#btn-buscar-cep').find('span').addClass('d-none');
-        //     },4000);
-        // })
+                $('#foto-perfil').attr('src', avatar);
+                $('#profile-nome').text(nome);
+                $('#usuario').text('@' + usuario);
+                $('#repositorios').text(repositorios);
+                $('#seguidores').text(seguidores);
+                $('#seguindo').text(seguindo);
+                $('#link-perfil').attr('href', linkPerfil);
+            })
 
-        fetch(endpoint).then(function(resposta){
-            return resposta.json()
-        })
-        .then(function(json){
-            const logradouro = json.logradouro;
-            const bairro = json.bairro;
-            const cidade = json.localidade;
-            const estado = json.uf;
-            const endereco = `${logradouro} - ${cidade} - ${estado}`;
-            $('#endereco').val(endereco);
-        
-            
-        })
-        .catch(function(erro){
-            alert("Ocorreu um erro ao buscar o endereço, tente novamente mais tarde.")
-        })
-        .finally(function() {
-            setTimeout(function(){
-                $(botao).find('i').removeClass('d-none');
-                $(botao).find('span').addClass('d-none');
-            },1000);
-        })
-    })
+            .catch(function(erro) {
+                alert('Ocorreu um erro ao buscar os dados do perfil. Tente novamente mais tarde.');
+                console.error('Erro capturado:', erro);
+            })
 
-    $('#formulario-pedido').submit(function(evento){
-        evento.preventDefault();
-        
-        if ($('#nome').val().length == 0) {
-            throw new Error('Digite o nome');
-        }
-    })
-})
+            .finally(function() {
+                console.log('Requisição ao GitHub finalizada.');
+            });
+
+    } catch (erro) {
+        console.error('Erro inesperado no script:', erro);
+    }
+
+});
